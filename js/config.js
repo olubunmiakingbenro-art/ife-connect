@@ -10,4 +10,4 @@ export const EMERGENCY = [
 ];
 
 // Help & Support (Me > Help & Support). Put your real customer care number here.
-export const SUPPORT = { phone: '0800 000 0000', email: '' };
+export const SUPPORT = { phone: '0814 994 4463', email: 'akingbenroi@gmail.com' };
