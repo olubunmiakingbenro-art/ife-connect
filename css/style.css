@@ -396,3 +396,26 @@ body.fullchat .view{animation:none!important;padding:0}
 .obbody{padding:18px 24px calc(24px + env(safe-area-inset-bottom))}
 .obbody h1{font-size:28px}
 @media(min-width:560px){.obwrap{background:#f3f1ff!important}.obx{box-shadow:0 0 70px -24px rgba(40,24,160,.45)!important}}
+
+/* onboarding v3: picture is full width edge to edge, no side shapes, no card */
+.obwrap{background:#fff!important}
+.obx{width:100%!important;max-width:none!important;margin:0!important;box-shadow:none!important;border-radius:0!important;background:#fff!important}
+.obpic{background:#fff!important}
+.obpic img{object-fit:cover;object-position:center top}
+@media(min-width:1000px){.obx{max-width:560px!important;margin:0 auto!important}}
+
+/* onboarding v4: fits any phone (short, tall, wide, landscape) */
+.obx{height:100vh!important;height:100dvh!important}
+.obpic{min-height:0}
+.obpic img{object-position:center 12%}
+.obbody{padding:clamp(10px,2vh,18px) clamp(16px,5vw,28px) calc(clamp(14px,2.6vh,24px) + env(safe-area-inset-bottom))}
+.obbody h1{font-size:clamp(20px,3.5vh,30px)}
+.obbody p{font-size:clamp(12.5px,1.9vh,15.5px);margin-top:clamp(4px,1vh,8px);min-height:0}
+.obbody .dots{margin:clamp(8px,1.8vh,14px) 0 clamp(10px,2vh,16px)}
+.obbody .btn{padding-top:clamp(11px,1.8vh,15px);padding-bottom:clamp(11px,1.8vh,15px)}
+@media(orientation:landscape) and (max-height:520px){
+  .obx{flex-direction:row!important;max-width:none!important}
+  .obpic{flex:1 1 55%}
+  .obbody{flex:1 1 45%;display:flex;flex-direction:column;justify-content:center}
+  .obpic img{object-position:center 20%}
+}
