@@ -134,7 +134,7 @@ function loggedOut() {
   S.user = null; S.profile = null; booted = false;
   if (/^#\/u\//.test(location.hash)) sessionStorage.setItem('ife_next', location.hash);
   history.replaceState(null, '', location.pathname);
-  if (!localStorage.getItem('ife_ob')) onboarding(() => authScreen('login'));
+  if (!localStorage.getItem('ife_ob')) onboarding(() => authScreen('register'));
   else authScreen('login');
 }
 
