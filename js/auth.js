@@ -1,28 +1,26 @@
 import { sb, $, esc, toast, busy, callOtp } from './core.js?v=6';
 
 const SLIDES = [
-  { img: 'assets/ob1.jpg', t: 'One campus.<br>One app.', d: 'Rides, hostels, study, market and safety.' },
-  { img: 'assets/ob2.jpg', t: 'Move around easy.', d: 'Order a ride from any stop.' },
-  { img: 'assets/ob3.jpg', t: 'Pay safely.', d: 'Secure payments with Novac.' },
+  { img: 'assets/ob1.jpg', t: 'Get Around<br>Campus', d: 'Order a campus ride and find your hostel in Ile-Ife, fast and easy.' },
+  { img: 'assets/ob2.jpg', t: 'Learn<br>Smarter', d: 'Unlock past questions by department and turn your notes into practice questions.' },
+  { img: 'assets/ob3.jpg', t: 'Buy, Sell and<br>Stay Safe', d: 'Shop on campus, report faults and send safety alerts, all in one app.' },
 ];
 
 export function onboarding(done) {
   let i = 0;
   const root = $('#root');
-  root.innerHTML = `<div class="center"><div class="ob">
-    <div class="pic">${SLIDES.map((s, k) => `<img src="${s.img}" alt="" class="${k === 0 ? 'on' : ''}">`).join('')}</div>
-    <div class="body">
-      <img src="assets/logo.png" alt="IFE CONNECT" width="52" height="52" style="border-radius:14px">
+  root.innerHTML = `<div class="center obwrap"><div class="obx">
+    <button class="obskip" id="os">Skip</button>
+    <div class="obpic">${SLIDES.map((s, k) => `<img src="${s.img}" alt="" class="${k === 0 ? 'on' : ''}">`).join('')}</div>
+    <div class="obbody"><h1 id="ot"></h1><p id="od"></p>
       <div class="dots">${SLIDES.map((_, k) => `<i class="${k === 0 ? 'on' : ''}"></i>`).join('')}</div>
-      <div><h1 id="ot"></h1><p class="mute" id="od" style="margin-top:8px"></p></div>
-      <button class="btn full" id="on">Next</button>
-      <button class="btn ghost full" id="os">Skip</button>
-    </div></div></div>`;
+      <button class="btn full" id="on">Next</button></div></div></div>`;
   const show = () => {
     $('#ot').innerHTML = SLIDES[i].t; $('#od').textContent = SLIDES[i].d;
-    root.querySelectorAll('.pic img').forEach((m, k) => m.classList.toggle('on', k === i));
+    root.querySelectorAll('.obpic img').forEach((m, k) => m.classList.toggle('on', k === i));
     root.querySelectorAll('.dots i').forEach((m, k) => m.classList.toggle('on', k === i));
-    $('#on').textContent = i === SLIDES.length - 1 ? 'Get started' : 'Next';
+    $('#on').textContent = i === SLIDES.length - 1 ? 'Get Started' : 'Next →';
+    $('#os').style.visibility = i === SLIDES.length - 1 ? 'hidden' : 'visible';
   };
   const fin = () => { localStorage.setItem('ife_ob', '1'); done(); };
   $('#on').onclick = () => (i < SLIDES.length - 1 ? (i++, show()) : fin());
