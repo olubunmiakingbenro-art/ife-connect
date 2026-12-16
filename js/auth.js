@@ -10,7 +10,6 @@ export function onboarding(done) {
   let i = 0;
   const root = $('#root');
   root.innerHTML = `<div class="center obwrap"><div class="obx">
-    <button class="obskip" id="os">Skip</button>
     <div class="obpic">${SLIDES.map((s, k) => `<img src="${s.img}" alt="" class="${k === 0 ? 'on' : ''}">`).join('')}</div>
     <div class="obbody"><h1 id="ot"></h1><p id="od"></p>
       <div class="dots">${SLIDES.map((_, k) => `<i class="${k === 0 ? 'on' : ''}"></i>`).join('')}</div>
@@ -20,11 +19,9 @@ export function onboarding(done) {
     root.querySelectorAll('.obpic img').forEach((m, k) => m.classList.toggle('on', k === i));
     root.querySelectorAll('.dots i').forEach((m, k) => m.classList.toggle('on', k === i));
     $('#on').textContent = i === SLIDES.length - 1 ? 'Get Started' : 'Next →';
-    $('#os').style.visibility = i === SLIDES.length - 1 ? 'hidden' : 'visible';
   };
   const fin = () => { localStorage.setItem('ife_ob', '1'); done(); };
   $('#on').onclick = () => (i < SLIDES.length - 1 ? (i++, show()) : fin());
-  $('#os').onclick = fin;
   show();
 }
 
