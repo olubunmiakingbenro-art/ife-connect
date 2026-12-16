@@ -28,10 +28,10 @@ export async function me(el) {
     sb.rpc('public_profile', { uid }),
   ]);
   const pr = pub.data || {};
-  el.innerHTML = `<div style="max-width:560px;margin:0 auto" class="stack">
+  el.innerHTML = `<div class="mewrap"><div class="mecol">
     <div class="card row" style="gap:14px">${avatar(p.avatar, p.full_name)}<div class="grow"><h3 style="font-size:19px">${esc(p.full_name || 'Student')}</h3><div class="sm mute" style="word-break:break-all">${esc(S.user.email)}</div><div style="margin-top:6px"><a class="btn mini" href="#/edit-profile">${ic('edit')} Edit profile</a></div></div></div>
     <div class="card mstats"><div><b>${lc + sc}</b><span>Posts</span></div><div><b>${pr.rating ? Number(pr.rating).toFixed(1) + ' ★' : '-'}</b><span>${pr.reviews || 0} reviews</span></div><div><b>${oc}</b><span>Orders</span></div></div>
-    <div class="card"><div class="b">About me</div><p class="sm ${p.bio ? '' : 'mute'}" style="margin-top:6px">${esc(p.bio || 'Add a short bio so people know what you do.')}</p><p class="sm mute row" style="gap:6px;margin-top:8px">${ic('pin')} ${esc([p.dept, p.campus || 'Obafemi Awolowo University, Ile-Ife'].filter(Boolean).join(' · '))}</p></div>
+    <div class="card"><div class="b">About me</div><p class="sm ${p.bio ? '' : 'mute'}" style="margin-top:6px">${esc(p.bio || 'Add a short bio so people know what you do.')}</p><p class="sm mute row" style="gap:6px;margin-top:8px">${ic('pin')} ${esc([p.dept, p.campus || 'Obafemi Awolowo University, Ile-Ife'].filter(Boolean).join(' · '))}</p></div></div><div class="mecol">
     <div class="mlist">
       ${mrow('#/edit-profile', 'user', 'Edit Profile', 'Name, photo, bio and department')}
       ${mrow('#/activity/payments', 'card', 'Transactions', 'Payments and receipts')}
@@ -192,7 +192,7 @@ export async function userPage(el, [id]) {
       <div class="sm mute">${esc([p.dept, p.campus].filter(Boolean).join(' · ') || 'IFE CONNECT member')}</div>
       ${p.bio ? `<p class="sm" style="margin-top:10px">${esc(p.bio)}</p>` : ''}
       <div class="sm mute" style="margin-top:8px">${p.posts || 0} live posts · Joined ${new Date(p.created_at).toLocaleDateString('en-NG', { month: 'short', year: 'numeric' })}</div>
-      ${mine ? '<a class="btn ghost full" style="margin-top:14px" href="#/edit-profile">Edit profile</a>' : `<a class="btn full" style="margin-top:14px" href="#/chat/${id}/${encodeURIComponent('Chat with ' + (p.full_name || 'seller'))}">${ic('chat')} Message</a>`}</div>
+      ${mine ? '<a class="btn ghost full" style="margin-top:14px" href="#/edit-profile">Edit profile</a>' : `<a class="btn full" style="margin-top:14px" href="#/chat/${id}/${encodeURIComponent('Chat')}">${ic('chat')} Message</a>`}</div>
     <h3>Posts</h3>${posts.length ? `<div class="grid">${posts.join('')}</div>` : empty('No live posts.')}
     <h3>Reviews</h3>
     ${mine ? '' : `<form class="card" id="rf"><div class="b">${my ? 'Update your review' : 'Rate this seller'}</div>

@@ -33,8 +33,12 @@ export async function quizHome(el) {
     try {
       busy($('#s'), true);
       const path = `${S.user.id}/${Date.now()}-${f.name.replace(/[^\w.-]/g, '_')}`;
-      const { error } = await sb.storage.from('quizpdf').upload(path, f, { contentType: 'application/pdf' });
-      if (error) throw new Error(/bucket|not found/i.test(error.message) ? 'Run the new SQL (supabase/v3.sql) first.' : 'Upload failed: ' + error.message);
+      let buf;
+      try { buf = await f.arrayBuffer(); } catch (_) { throw new Error('Could not read that file. Pick it again, or copy it to your Downloads folder first.'); }
+      let up;
+      try { up = await sb.storage.from('quizpdf').upload(path, new Blob([buf], { type: 'application/pdf' }), { contentType: 'application/pdf' }); }
+      catch (_) { throw new Error('No internet or the upload was blocked. Check your network and try again.'); }
+      if (up.error) throw new Error(/bucket|not found/i.test(up.error.message) ? 'Run the new SQL (supabase/v3.sql) first.' : 'Upload failed: ' + up.error.message);
       await startPay({ quiz: { path, qtype: type, count: parseInt($('#n').value), name: f.name.replace(/\.pdf$/i, '').slice(0, 80) } });
     } catch (err) { toast(err.message, true); busy($('#s'), false, `Pay ₦${PRICE} & generate`); }
   };

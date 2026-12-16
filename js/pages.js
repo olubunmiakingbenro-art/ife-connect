@@ -1,4 +1,4 @@
-import { sb, S, $, $$, esc, naira, fdate, ic, toast, busy, loading, empty, callPay, callOtp, startPay, uploadImage, stepper, stepLabel, payBadge, isAdmin } from './core.js?v=6';
+import { sb, S, $, $$, esc, naira, fdate, ic, toast, busy, loading, empty, callPay, callOtp, startPay, uploadImage, stepper, stepLabel, payBadge, isAdmin, avatar } from './core.js?v=6';
 import { EMERGENCY } from './config.js';
 import { otpForm } from './auth.js';
 import { sellerRow } from './me.js';
@@ -149,7 +149,7 @@ export async function stayDetail(el, [id]) {
   el.innerHTML = loading();
   const { data: x } = await sb.from('items').select('*').eq('id', id).single();
   if (!x) return (el.innerHTML = empty('Not found.'));
-  sb.rpc('bump_view', { t: 'items', rid: id });
+  sb.rpc('bump_view', { t: 'items', rid: id }).then(() => {}, () => {});
   const who = x.owner_id || x.landlord_name ? await sellerRow(x.owner_id, x.landlord_name || 'Landlord', 'Landlord / agent', x.landlord_phone) : '';
   el.innerHTML = `<div class="detail"><img class="pic" src="${esc(x.image || 'assets/stay.jpg')}" alt="">
     <div class="card"><div class="row between"><h3 style="font-size:20px">${esc(x.title)}</h3>${x.verified ? '<span class="badge ok">Verified</span>' : ''}</div>
@@ -229,7 +229,7 @@ export async function marketItem(el, [id]) {
   const { data: x } = await sb.from('listings').select('*').eq('id', id).single();
   if (!x) return (el.innerHTML = empty('Not found.'));
   const own = x.seller_id === S.user.id;
-  if (!own) sb.rpc('bump_view', { t: 'listings', rid: id });
+  if (!own) sb.rpc('bump_view', { t: 'listings', rid: id }).then(() => {}, () => {});
   const who = await sellerRow(x.seller_id, x.seller_name, 'Seller', x.contact);
   el.innerHTML = `<div class="detail"><img class="pic" src="${esc(x.image || 'assets/market.jpg')}" alt="">
     <div class="card"><div class="row between"><h3 style="font-size:20px">${esc(x.title)}</h3>${x.verified ? '<span class="badge ok">Verified</span>' : ''}</div>
@@ -332,21 +332,41 @@ export const sell = (el, [t = 'over'] = []) => dash(el, t, true);
 export const host = (el, [t = 'over'] = []) => dash(el, t, false);
 
 // ======================= MESSAGES =======================
+const hm = (d) => new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const dmy = (d) => new Date(d).toLocaleDateString('en-GB');
+const when = (d) => (new Date(d).toDateString() === new Date().toDateString() ? hm(d) : dmy(d));
+const peer = (id) => sb.rpc('public_profile', { uid: id }).then((r) => r.data, () => null);
+
 export async function inbox(el) {
+  el.innerHTML = loading();
   const me = S.user.id;
-  const { data } = await sb.from('messages').select('*').or(`sender_id.eq.${me},receiver_id.eq.${me}`).order('created_at', { ascending: false }).limit(200);
+  const { data } = await sb.from('messages').select('*').or(`sender_id.eq.${me},receiver_id.eq.${me}`).order('created_at', { ascending: false }).limit(300);
   const th = new Map();
   (data || []).forEach((x) => { const o = x.sender_id === me ? x.receiver_id : x.sender_id; const t = th.get(o) || { o, last: x, un: 0 }; if (x.receiver_id === me && !x.read) t.un++; th.set(o, t); });
-  el.innerHTML = th.size ? [...th.values()].map((t) => `<a class="item" href="#/chat/${t.o}/${encodeURIComponent(t.last.topic || 'Chat')}"><span class="ic">${ic('chat')}</span><div class="grow"><div class="b">${esc(t.last.topic || 'Chat')}</div><div class="sm mute" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.last.body)}</div></div><div style="text-align:right"><div class="sm mute">${fdate(t.last.created_at)}</div>${t.un ? `<span class="badge">${t.un}</span>` : ''}</div></a>`).join('') : empty('No messages yet. Open a hostel or an item and tap Message.');
+  const list = [...th.values()].slice(0, 30);
+  const ps = await Promise.all(list.map((t) => peer(t.o)));
+  el.innerHTML = list.length ? `<div class="ilist">${list.map((t, i) => { const p = ps[i], nm = p?.full_name || 'Student'; return `<a class="irow" href="#/chat/${t.o}/${encodeURIComponent(t.last.topic || 'Chat')}">${avatar(p?.avatar, nm, 'sm2')}<div class="grow" style="min-width:0"><div class="b ell">${esc(nm)}</div><div class="sm mute ell">${t.last.sender_id === me ? 'You: ' : ''}${esc(t.last.body)}</div></div><div class="imeta"><span class="sm mute">${when(t.last.created_at)}</span>${t.un ? `<span class="ubadge">${t.un}</span>` : ''}</div></a>`; }).join('')}</div>` : empty('No messages yet. Open a hostel or an item and tap Message.');
 }
 
 export async function chat(el, [other, topic = 'Chat']) {
   if (!/^[0-9a-f-]{36}$/.test(other || '')) return (el.innerHTML = empty('Chat not found.'));
   const tp = decodeURIComponent(topic), me = S.user.id;
-  $('#ti').textContent = tp;
+  const pr = (await peer(other)) || {}, nm = pr.full_name || 'Student';
+  const about = tp && tp !== 'Chat' && !/^Chat with /.test(tp) ? tp : '';
   const q = () => sb.from('messages').select('*').or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at');
-  const draw = (rows) => { $('#cm').innerHTML = rows.length ? rows.map((x) => `<div class="msg ${x.sender_id === me ? 'me' : ''}"><div>${esc(x.body)}</div><span>${fdate(x.created_at)}</span></div>`).join('') : empty('Say hello.'); window.scrollTo(0, document.body.scrollHeight); };
-  el.innerHTML = `<div class="chat"><div id="cm"></div><form class="chatbar" id="cf"><input class="input" id="ci" placeholder="Type a message" autocomplete="off"><button class="btn" type="submit" aria-label="Send">${ic('send')}</button></form></div>`;
+  const draw = (rows) => {
+    let last = '';
+    $('#cm').innerHTML = rows.length ? rows.map((x) => {
+      const d = dmy(x.created_at), sep = d !== last ? `<div class="dsep">${d}</div>` : '', mine = x.sender_id === me;
+      last = d;
+      return `${sep}<div class="bub ${mine ? 'out' : 'in'}"><div>${esc(x.body)}</div><small>${hm(x.created_at)}${mine ? `<i class="${x.read ? 'rd' : ''}">${x.read ? '✓✓' : '✓'}</i>` : ''}</small></div>`;
+    }).join('') : `<div class="dsep">Say hello to ${esc(nm)}</div>`;
+    const c = $('#cm'); c.scrollTop = c.scrollHeight;
+  };
+  el.innerHTML = `<div class="chatfull"><div class="chead"><a class="cback" href="#/inbox" aria-label="Back">${ic('back')}</a>
+    <a class="cwho" href="#/u/${other}">${avatar(pr.avatar, nm, 'sm2')}<div style="min-width:0"><div class="b ell">${esc(nm)}</div><div class="sm ell" style="opacity:.85">${about ? 'About: ' + esc(about) : 'Tap to view profile'}</div></div></a></div>
+    <div id="cm" class="cmsgs"></div>
+    <form class="cbar" id="cf"><input class="input" id="ci" placeholder="Type a message…" autocomplete="off"><button class="send" type="submit" aria-label="Send">${ic('send')}</button></form></div>`;
   let rows = must(await q()) || [];
   draw(rows);
   await sb.from('messages').update({ read: true }).eq('receiver_id', me).eq('sender_id', other).eq('read', false);

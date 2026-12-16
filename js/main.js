@@ -24,7 +24,7 @@ const R = {
   notifications: { t: 'Alerts', f: P.notifs, tab: 'profile', back: '#/home' },
   profile: { t: 'Me', f: M.me, tab: 'profile' },
   inbox: { t: 'Messages', f: P.inbox, tab: 'inbox' },
-  chat: { t: 'Chat', f: P.chat, tab: 'inbox', back: '#/inbox' },
+  chat: { t: 'Chat', f: P.chat, tab: 'inbox', back: '#/inbox', full: 1 },
   password: { t: 'Change password', f: M.changePassword, tab: 'profile', back: '#/profile' },
   forgot: { t: 'Forgot password', f: P.password, tab: 'profile', back: '#/profile' },
   'edit-profile': { t: 'Edit profile', f: M.editProfile, tab: 'profile', back: '#/profile' },
@@ -85,6 +85,7 @@ async function route() {
   $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === name || (a.dataset.nav === 'services' && r.tab === 'services')));
   view.innerHTML = loading();
   view.style.animation = 'none'; void view.offsetWidth; view.style.animation = '';
+  document.body.classList.toggle('fullchat', !!r.full);
   window.scrollTo(0, 0);
   try { await fn(view, args); } catch (e) { console.error(e); view.innerHTML = `<div class="empty">${String(e.message || 'Something went wrong.')}</div>`; }
   if (r.foot && !(args.length && r.d)) view.insertAdjacentHTML('beforeend', footer());
