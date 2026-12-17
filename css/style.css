@@ -419,3 +419,62 @@ body.fullchat .view{animation:none!important;padding:0}
   .obbody{flex:1 1 45%;display:flex;flex-direction:column;justify-content:center}
   .obpic img{object-position:center 20%}
 }
+
+/* v7: no boxes, no cut-off text */
+.card,.mlist,.authbox,[data-theme=dark] :is(.card,.mlist,.authbox,.item,.stat){background:transparent;border:0;box-shadow:none;border-radius:0}
+.card{padding:8px 0}
+.mlist{padding:0}
+.item,.stat{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;box-shadow:none}
+.item+.item{margin-top:0}
+.mrow .ic,.item .ic,[data-theme=dark] :is(.mrow .ic,.item .ic,.mrow.red .ic),.mrow.red .ic{background:transparent;width:26px;height:26px;border-radius:0}
+.input,[data-theme=dark] .input{background:transparent;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding-left:0;padding-right:0;box-shadow:none}
+.input:focus{box-shadow:none;border-bottom-color:var(--indigo)}
+.search .input{padding-left:44px}
+.hero .search .input,.cbar .input{padding-left:44px;padding-right:14px;border-radius:99px;background:#fff;color:#15123a}
+.cbar .input{padding-left:16px}
+.ell,.top h1,.item .b,.item .sm,.mrow .b,.mrow .sm,.pcard .pb *{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:anywhere}
+.grow{min-width:0}
+.tabs,.chips{flex-wrap:wrap;overflow:visible}
+
+/* footer */
+.view>.foot{text-align:left;background:#f1ecff;margin-left:-16px;margin-right:-16px;padding:28px 22px;border-top:1px solid var(--line)}
+[data-theme=dark] .view>.foot{background:#0f0f0f}
+.foot h4{margin:22px 0 4px;font-size:16px}
+.foot nav a{display:block;padding:7px 0;color:var(--mute);font-size:15px}
+.foot .brand{font-size:19px;font-weight:800;color:var(--indigo);display:flex;align-items:center;gap:10px}
+.foot p{color:var(--mute);font-size:14px;margin-top:8px}
+.foot .soc{display:flex;gap:14px;margin-top:8px}
+.foot .soc a{font-weight:800;font-size:15px}
+.foot small{display:block;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute)}
+
+/* v8 */
+.pcard img{display:block;width:100%;height:220px;aspect-ratio:auto;flex:none;object-fit:cover;overflow:hidden}
+.pcard .pb{position:relative;background:var(--card)}
+.pg{min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px);margin-bottom:34px;flex:none}
+.view>.foot{margin-top:0;flex:none}
+.mebox{border:1.5px solid var(--line);border-radius:20px;padding:8px 16px;background:var(--card)}
+.mebox .mstats{border-top:1px solid var(--line);border-radius:0;margin-top:8px;padding-top:14px}
+.hhero{background:linear-gradient(150deg,var(--navy),var(--indigo));color:#fff;border-radius:22px;padding:22px}
+.hhero p{opacity:.85;font-size:14px;margin-top:6px}
+.hways{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;text-align:center}
+.hways a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);overflow-wrap:anywhere}
+.hways svg{width:26px;height:26px;color:var(--indigo)}
+.hways span{font-size:11px;color:var(--mute)}
+.faq{border-bottom:1px solid var(--line);padding:13px 0}
+.faq summary{font-weight:700;font-size:15px;cursor:pointer}
+.faq p{color:var(--mute);font-size:14px;margin-top:8px}
+.mapbox{height:270px;overflow:hidden;border-radius:18px}
+.mapbox iframe.map{height:310px;border-radius:0}
+
+/* v10: boxes on important areas */
+.card,.mlist{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card{padding:18px}.mlist{padding:2px 14px}
+.authbox{background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow)}
+.item,.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 8px 20px -16px rgba(40,24,160,.45)}
+.item+.item{margin-top:10px}.card .item{box-shadow:none}
+.faq{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+div.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:18px;padding:28px 14px}
+.card div.empty{background:transparent}
+:is(.field,.card,.authbox,.row,.search) .input,select.input{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px}
+.search .input{padding-left:44px}
+select.input.mini{padding:7px 10px;border-radius:10px}
