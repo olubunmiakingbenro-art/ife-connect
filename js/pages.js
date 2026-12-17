@@ -1,8 +1,9 @@
-import { sb, S, $, $$, esc, naira, fdate, ic, toast, busy, loading, empty, callPay, callOtp, startPay, uploadImage, stepper, stepLabel, payBadge, isAdmin, avatar } from './core.js?v=6';
+import { sb, S, $, $$, esc, naira, fdate, ic, toast, busy, loading, empty, callPay, callOtp, startPay, uploadImage, stepper, stepLabel, payBadge, isAdmin, avatar } from './core.js?v=10';
 import { EMERGENCY } from './config.js';
 import { otpForm } from './auth.js';
 import { sellerRow } from './me.js';
 import { FACULTIES, LEVELS, GENERAL, deptOptions, levelOptions } from './data.js';
+import { phoneField, readPhone, ordersTab, buyerOrders } from './wallet.js?v=10';
 
 export const SVCS = [
   { k: 'move', n: 'Ife Move', d: 'Order a ride', i: 'bus' },
@@ -134,7 +135,7 @@ export async function stay(el) {
     <select class="input" id="so" style="width:auto"><option value="new">Newest</option><option value="lo">Cheapest</option><option value="hi">Priciest</option></select>
     <a class="btn ghost" href="#/host/post">${ic('plus')} List</a></div>
     <div class="grid" id="ls"></div>
-    ${mine.length ? `<h2>My listings</h2>${mine.map((x) => `<div class="item"><img class="thumb" src="${esc(x.image || 'assets/stay.jpg')}" alt=""><div class="grow"><div class="b">${esc(x.title)}</div><div class="sm mute">${naira(x.price)}</div></div><span class="badge ${x.active ? 'ok' : 'warn'}">${x.active ? 'Live' : 'Draft'}</span></div>`).join('')}` : ''}`;
+    ${mine.length ? `<h2>My listings</h2>${mine.map((x) => `<div class="item"><img loading="lazy" decoding="async" class="thumb" src="${esc(x.image || 'assets/stay.jpg')}" alt=""><div class="grow"><div class="b">${esc(x.title)}</div><div class="sm mute">${naira(x.price)}</div></div><span class="badge ${x.active ? 'ok' : 'warn'}">${x.active ? 'Live' : 'Draft'}</span></div>`).join('')}` : ''}`;
   const draw = () => {
     let l = (data || []).filter((x) => (x.title + ' ' + (x.location || '')).toLowerCase().includes(q.toLowerCase()));
     if (sort === 'lo') l.sort((a, b) => a.price - b.price); if (sort === 'hi') l.sort((a, b) => b.price - a.price);
@@ -151,7 +152,7 @@ export async function stayDetail(el, [id]) {
   if (!x) return (el.innerHTML = empty('Not found.'));
   sb.rpc('bump_view', { t: 'items', rid: id }).then(() => {}, () => {});
   const who = x.owner_id || x.landlord_name ? await sellerRow(x.owner_id, x.landlord_name || 'Landlord', 'Landlord / agent', x.landlord_phone) : '';
-  el.innerHTML = `<div class="detail"><img class="pic" src="${esc(x.image || 'assets/stay.jpg')}" alt="">
+  el.innerHTML = `<div class="detail"><img loading="lazy" decoding="async" class="pic" src="${esc(x.image || 'assets/stay.jpg')}" alt="">
     <div class="card"><div class="row between"><h3 style="font-size:20px">${esc(x.title)}</h3>${x.verified ? '<span class="badge ok">Verified</span>' : ''}</div>
       <div class="price" style="font-size:24px;margin:8px 0">${naira(x.price)}</div>
       <p class="sm mute row" style="gap:4px">${ic('pin')} ${esc(x.location || '')}${x.distance ? ' · ' + esc(x.distance) : ''}</p>
@@ -159,8 +160,9 @@ export async function stayDetail(el, [id]) {
       <p style="margin:14px 0">${esc(x.description || '')}</p>
       ${who}
       ${x.owner_id && x.owner_id !== S.user.id ? `<a class="btn ghost full" style="margin-top:14px" href="#/chat/${x.owner_id}/${encodeURIComponent(x.title)}">${ic('chat')} Message landlord</a>` : ''}
+      ${x.owner_id === S.user.id ? '' : phoneField('landlord')}
       <button class="btn full" id="go" style="margin-top:14px" ${x.available === false ? 'disabled' : ''}>${x.available === false ? 'Not available' : 'Reserve · ' + naira(x.price)}</button></div></div>`;
-  $('#go').onclick = async () => { try { busy($('#go'), true); await startPay({ item_id: x.id }); } catch (e) { busy($('#go'), false); toast(e.message, true); } };
+  $('#go').onclick = async () => { const phone = readPhone(); if (!phone) return; try { busy($('#go'), true); await startPay({ item_id: x.id, phone }); } catch (e) { busy($('#go'), false, 'Reserve · ' + naira(x.price)); toast(e.message, true); } };
 }
 
 // ======================= LEARN =======================
@@ -231,7 +233,7 @@ export async function marketItem(el, [id]) {
   const own = x.seller_id === S.user.id;
   if (!own) sb.rpc('bump_view', { t: 'listings', rid: id }).then(() => {}, () => {});
   const who = await sellerRow(x.seller_id, x.seller_name, 'Seller', x.contact);
-  el.innerHTML = `<div class="detail"><img class="pic" src="${esc(x.image || 'assets/market.jpg')}" alt="">
+  el.innerHTML = `<div class="detail"><img loading="lazy" decoding="async" class="pic" src="${esc(x.image || 'assets/market.jpg')}" alt="">
     <div class="card"><div class="row between"><h3 style="font-size:20px">${esc(x.title)}</h3>${x.verified ? '<span class="badge ok">Verified</span>' : ''}</div>
     <div class="price" style="font-size:24px;margin:8px 0" id="pr">${naira(x.price)}</div>
     ${x.category ? `<span class="badge">${esc(x.category)}</span>` : ''}
@@ -240,13 +242,14 @@ export async function marketItem(el, [id]) {
     ${own ? '<div class="note blue" style="margin-top:14px">Your listing.</div>' : `
     <a class="btn ghost full" style="margin-top:14px" href="#/chat/${x.seller_id}/${encodeURIComponent(x.title)}">${ic('chat')} Message seller</a>
     <div class="row between" style="margin:14px 0"><span class="b">Qty</span><div class="row"><button class="round" id="mi" type="button">−</button><b id="qt">1</b><button class="round" id="pl" type="button">+</button></div></div>
+    ${phoneField('seller')}
     <button class="btn full" id="go">Pay · ${naira(x.price)}</button><p class="sm mute" style="text-align:center;margin-top:10px">Powered by Novac</p>`}</div></div>`;
   if (own) return;
   let q = 1;
   const upd = () => { $('#qt').textContent = q; $('#go').textContent = 'Pay · ' + naira(x.price * q); };
   $('#mi').onclick = () => { q = Math.max(1, q - 1); upd(); };
   $('#pl').onclick = () => { q = Math.min(10, q + 1); upd(); };
-  $('#go').onclick = async () => { try { busy($('#go'), true); await startPay({ listing_id: x.id, qty: q }); } catch (e) { busy($('#go'), false); upd(); toast(e.message, true); } };
+  $('#go').onclick = async () => { const phone = readPhone(); if (!phone) return; try { busy($('#go'), true); await startPay({ listing_id: x.id, qty: q, phone }); } catch (e) { busy($('#go'), false); upd(); toast(e.message, true); } };
 }
 
 // ======================= DASHBOARDS (seller + landlord) =======================
@@ -265,13 +268,15 @@ async function dash(el, tab, m) {
   const posts = all.filter((x) => x.paid || x.active), drafts = all.filter((x) => !(x.paid || x.active));
   const earn = ord.reduce((a, o) => a + (o.amount || 0), 0), views = posts.reduce((a, x) => a + (x.views || 0), 0), live = posts.filter((x) => x.active).length;
   const orders = (id) => ord.filter((o) => o.listing_id === id).length;
-  const tabs = [['over', 'Dashboard'], ['post', 'Post'], ['mine', drafts.length ? `My posts (${drafts.length})` : 'My posts']];
+  const tabs = [['over', 'Dashboard'], ['orders', m ? 'Orders' : 'Reservations'], ['post', 'Post'], ['mine', drafts.length ? `My posts (${drafts.length})` : 'My posts']];
   el.innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button data-k="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div><div id="db"></div>`;
   $$('.tabs button').forEach((b) => (b.onclick = () => (location.hash = `#/${base}/${b.dataset.k}`)));
   const box = $('#db');
   const pay = (id) => startPay(m ? { post_listing_id: id } : { post_item_id: id });
 
-  if (tab === 'post') {
+  if (tab === 'orders') {
+    await ordersTab(box, m);
+  } else if (tab === 'post') {
     box.innerHTML = `<form class="card" id="f" style="max-width:560px;margin:0 auto"><h3>${m ? 'New listing' : 'List a hostel'}</h3>
       <p class="sm mute" style="margin:4px 0 14px">${naira(fee)} per post. It goes live as soon as you pay. Until then it stays a draft.</p>
       <label class="field"><span>${m ? 'Title' : 'Name'}</span><input class="input" id="t" required></label>
@@ -304,7 +309,7 @@ async function dash(el, tab, m) {
       } catch (err) { toast(saved ? err.message + ' Saved as a draft in My posts.' : err.message, true); busy($('#s'), false, `Pay ${naira(fee)} & post`); }
     };
   } else if (tab === 'mine') {
-    const item = (x, draft) => `<div class="item" style="align-items:flex-start"><img class="thumb" src="${esc(x.image || (m ? 'assets/market.jpg' : 'assets/stay.jpg'))}" alt=""><div class="grow"><div class="b">${esc(x.title)}</div>
+    const item = (x, draft) => `<div class="item" style="align-items:flex-start"><img loading="lazy" decoding="async" class="thumb" src="${esc(x.image || (m ? 'assets/market.jpg' : 'assets/stay.jpg'))}" alt=""><div class="grow"><div class="b">${esc(x.title)}</div>
       <div class="sm mute">${naira(x.price)}${draft ? '' : ` · ${x.views || 0} views${m ? ` · ${orders(x.id)} orders` : ''}`}</div>
       <div class="row wrap" style="gap:6px;margin-top:8px">${draft
         ? `<span class="badge warn">Draft</span><button class="btn mini" data-p="${x.id}">Pay ${naira(fee)}</button>`
@@ -320,8 +325,9 @@ async function dash(el, tab, m) {
   } else {
     const st = [['Views', views], ['Posts', posts.length], ['Live', live], [m ? 'Orders' : 'Enquiries', m ? ord.length : ms.count || 0]];
     const top = [...posts].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 6), mx = Math.max(1, ...top.map((x) => x.views || 0));
-    box.innerHTML = `<div class="ride"><div class="sm" style="opacity:.75">${m ? 'Earnings balance' : 'Hostels live'}</div><div class="big">${m ? naira(earn) : live}</div><div class="dashed"></div><div class="sm" style="opacity:.85">Each post costs ${naira(fee)}, paid with Novac.</div></div>
+    box.innerHTML = `<div class="ride"><div class="sm" style="opacity:.75">${m ? 'Total earned' : 'Hostels live'}</div><div class="big">${m ? naira(earn) : live}</div><div class="dashed"></div><div class="sm" style="opacity:.85">Each post costs ${naira(fee)}, paid with Novac.</div></div>
       <div class="stats" style="margin-top:14px">${st.map(([n, v]) => `<div class="stat"><b>${v}</b><span>${n}</span></div>`).join('')}</div>
+      
       ${drafts.length ? `<a class="note" style="display:block;margin-top:14px" href="#/${base}/mine">You have ${drafts.length} unpaid draft${drafts.length > 1 ? 's' : ''}. Tap to pay and publish.</a>` : ''}
       <h2>Analytics</h2>
       ${top.length ? `<div class="card">${top.map((x) => `<div style="margin-bottom:12px"><div class="row between sm"><span class="b" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}</span><span class="mute">${x.views || 0} views${m ? ` · ${orders(x.id)} orders` : ''}</span></div><div class="bar"><i style="width:${Math.round(((x.views || 0) / mx) * 100)}%"></i></div></div>`).join('')}</div>` : empty('Analytics show up after your first paid post.')}
@@ -416,7 +422,7 @@ export async function safe(el) {
   el.innerHTML = `<div class="note blue" style="margin-bottom:14px">Free. Reports go to IFE CONNECT admins, not campus security. In danger, call 112.</div>
     <div class="grid2" style="align-items:start"><div class="stack">
       <div class="card"><h3 style="margin-bottom:10px">Emergency</h3>${EMERGENCY.map((e) => `<div class="item"><span class="ic">${ic('phone')}</span><div class="grow b">${esc(e.name)}</div><a class="btn mini" href="tel:${esc(e.phone)}">${esc(e.phone)}</a></div>`).join('')}</div>
-      <div class="card"><h3 style="margin-bottom:10px">Campus map</h3><iframe class="map" loading="lazy" title="Campus map" src="https://www.openstreetmap.org/export/embed.html?bbox=4.505%2C7.505%2C4.540%2C7.532&layer=mapnik"></iframe></div></div>
+      <div class="card"><h3 style="margin-bottom:10px">Campus map</h3><a class="btn ghost full" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Obafemi+Awolowo+University+Ile-Ife">${ic('pin')} Open campus map</a></div></div>
     <div class="stack"><form class="card" id="f"><h3 style="margin-bottom:12px">Report</h3>
       <label class="field"><span>Type</span><select class="input" id="c"><option>Suspicious activity</option><option>Theft</option><option>Harassment</option><option>Unsafe location</option><option>Poor lighting</option></select></label>
       <label class="field"><span>Where</span><input class="input" id="l" required></label>
@@ -450,8 +456,7 @@ export async function activity(el, [tab = 'bookings']) {
     const rows = [...(r.data || []).map((x) => ({ t: `${x.from_name} → ${x.to_name}`, s: `Ride · ${x.ride_ref}`, d: x.created_at, a: x.fare, i: 'bus', h: '#/move' })), ...(p.data || []).map((x) => ({ t: x.title, s: 'Hostel · ' + x.reference.slice(-8), d: x.created_at, a: x.amount, i: 'bed', h: '#/receipt/' + x.reference }))].sort((a, b) => new Date(b.d) - new Date(a.d));
     tb.innerHTML = rows.length ? rows.map((x) => `<a class="item" href="${x.h}"><span class="ic">${ic(x.i)}</span><div class="grow"><div class="b">${esc(x.t)}</div><div class="sm mute">${esc(x.s)} · ${fdate(x.d)}</div></div><span class="b">${naira(x.a)}</span></a>`).join('') : empty('No bookings.');
   } else if (tab === 'orders') {
-    const { data } = await sb.from('orders').select('*').eq('buyer_id', uid).order('created_at', { ascending: false });
-    tb.innerHTML = data?.length ? data.map((o) => `<div class="item"><span class="ic">${ic('bag')}</span><div class="grow"><div class="b">${esc(o.title)} × ${o.qty}</div><div class="sm mute">${fdate(o.created_at)}</div></div><div style="text-align:right"><div class="b">${naira(o.amount)}</div><span class="badge ${o.status === 'delivered' ? 'ok' : ''}">${esc(o.status)}</span></div></div>`).join('') : empty('No orders.');
+    await buyerOrders(tb, uid);
   } else if (tab === 'payments') {
     const { data } = await sb.from('payments').select('*').eq('user_id', uid).order('created_at', { ascending: false });
     tb.innerHTML = data?.length ? data.map((p) => `<a class="item" href="#/receipt/${esc(p.reference)}"><div class="grow"><div class="b">${esc(p.title)}</div><div class="sm mute">${fdate(p.created_at)}</div></div><div style="text-align:right"><div class="b">${naira(p.amount)}</div>${payBadge(p.status)}</div></a>`).join('') : empty('No payments.');
@@ -490,6 +495,7 @@ export async function receipt(el, [ref]) {
         ${!ok && !bad ? '<button class="btn full" id="rc">Check again</button>' : ''}
         ${ok && p.kind === 'learn' ? `<a class="btn full" href="#/learn/${p.item_id}">Open</a>` : ''}
         ${ok && p.kind === 'market' ? '<a class="btn full" href="#/activity/orders">My orders</a>' : ''}
+        ${ok && p.kind === 'stay' ? '<a class="btn full" href="#/activity/orders">My reservation and landlord contact</a>' : ''}
         ${ok && p.kind === 'post_market' ? '<a class="btn full" href="#/sell/mine">My posts</a>' : ''}${ok && p.kind === 'post_stay' ? '<a class="btn full" href="#/host/mine">My posts</a>' : ''}
         ${bad ? '<a class="btn full" href="#/services">Try again</a>' : ''}
         <a class="btn ghost full" href="#/home">Home</a></div></div>${extra}</div>`;
@@ -523,6 +529,7 @@ const TERMS = [
   ['Your account', 'Give true details and keep your password private. You are responsible for what happens on your account.'],
   ['Payments', 'Payments are processed by Novac. Ride fares, hostel reservations, study materials and post fees are charged when you pay. A post fee (₦100 per Market post, ₦500 per hostel listing) pays for putting your post live and is not refunded once the post is live.'],
   ['Posts and listings', 'Post only what you own or may sell or rent, with honest prices and real photos. False, unsafe or illegal posts can be removed without notice.'],
+  ['Pay after you receive', 'Pay for an item or a hostel reservation only after you have received the goods or seen the room. Sellers and landlords should hand over the goods or show the room first, then the buyer pays in the app. IFE CONNECT does not hold anyone\'s money. Once a payment is confirmed, the amount is added to the seller\'s or landlord\'s balance. Settle any problem with the seller or landlord before you pay.'],
   ['Marketplace and hostels', 'Buyers, sellers, landlords and agents deal with each other directly. IFE CONNECT does not own the goods or rooms listed. Meet in public places and check before you pay.'],
   ['Messages and conduct', 'Do not harass, threaten or spam other users. Abuse can lead to a suspended account.'],
   ['Safety reports', 'Reports go to IFE CONNECT admins, not campus security. If you are in danger, call 112.'],
@@ -537,7 +544,7 @@ const PRIVACY = [
   ['Changes', 'We will update this policy when the app changes.'],
 ];
 const legal = (title, rows) => (el) => {
-  el.innerHTML = `<div class="card" style="max-width:720px;margin:0 auto"><h2 style="margin-top:0">${title}</h2><p class="sm mute">Last updated 15 December 2026</p>${rows.map(([h, t]) => `<h3 style="margin:16px 0 4px">${h}</h3><p class="sm">${t}</p>`).join('')}</div>`;
+  el.innerHTML = `<div class="card" style="max-width:720px;margin:0 auto"><h2 style="margin-top:0">${title}</h2><p class="sm mute">Last updated 16 December 2026</p>${rows.map(([h, t]) => `<h3 style="margin:16px 0 4px">${h}</h3><p class="sm">${t}</p>`).join('')}</div>`;
 };
 export const terms = legal('Terms and conditions', TERMS);
 export const privacy = legal('Privacy policy', PRIVACY);

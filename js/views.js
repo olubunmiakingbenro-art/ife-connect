@@ -1,4 +1,4 @@
-import { sb, S, $, $$, esc, naira, fdate, ic, toast, busy, loading, empty, STEPS, stepLabel, payBadge } from './core.js?v=6';
+import { sb, S, $, $$, esc, naira, fdate, ic, toast, busy, loading, empty, STEPS, stepLabel, payBadge } from './core.js?v=10';
 const MAIN_URL = 'https://olubunmiakingbenro-art.github.io/ife-connect/';
 import { deptOptions, levelOptions, GENERAL } from './data.js';
 

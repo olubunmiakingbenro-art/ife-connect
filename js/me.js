@@ -1,4 +1,4 @@
-import { sb, S, $, $$, esc, naira, fdate, ic, toast, busy, loading, empty, uploadImage, isAdmin, avatar, stars, applyTheme } from './core.js?v=6';
+import { sb, S, $, $$, esc, naira, fdate, ic, toast, busy, loading, empty, uploadImage, isAdmin, avatar, stars } from './core.js?v=10';
 import { SUPPORT } from './config.js';
 import { deptOptions } from './data.js';
 
@@ -29,9 +29,8 @@ export async function me(el) {
   ]);
   const pr = pub.data || {};
   el.innerHTML = `<div class="mewrap"><div class="mecol">
-    <div class="card row" style="gap:14px">${avatar(p.avatar, p.full_name)}<div class="grow"><h3 style="font-size:19px">${esc(p.full_name || 'Student')}</h3><div class="sm mute" style="word-break:break-all">${esc(S.user.email)}</div><div style="margin-top:6px"><a class="btn mini" href="#/edit-profile">${ic('edit')} Edit profile</a></div></div></div>
-    <div class="card mstats"><div><b>${lc + sc}</b><span>Posts</span></div><div><b>${pr.rating ? Number(pr.rating).toFixed(1) + ' ★' : '-'}</b><span>${pr.reviews || 0} reviews</span></div><div><b>${oc}</b><span>Orders</span></div></div>
-    <div class="card"><div class="b">About me</div><p class="sm ${p.bio ? '' : 'mute'}" style="margin-top:6px">${esc(p.bio || 'Add a short bio so people know what you do.')}</p><p class="sm mute row" style="gap:6px;margin-top:8px">${ic('pin')} ${esc([p.dept, p.campus || 'Obafemi Awolowo University, Ile-Ife'].filter(Boolean).join(' · '))}</p></div></div><div class="mecol">
+    <div class="mebox"><div class="card row" style="gap:14px">${avatar(p.avatar, p.full_name)}<div class="grow"><h3 style="font-size:19px">${esc(p.full_name || 'Student')}</h3><div class="sm mute" style="word-break:break-all">${esc(S.user.email)}</div><div style="margin-top:6px"><a class="btn mini" href="#/edit-profile">${ic('edit')} Edit profile</a></div></div></div>
+    <div class="card mstats"><div><b>${lc + sc}</b><span>Posts</span></div><div><b>${pr.rating ? Number(pr.rating).toFixed(1) + ' ★' : '-'}</b><span>${pr.reviews || 0} reviews</span></div><div><b>${oc}</b><span>Orders</span></div></div></div></div><div class="mecol">
     <div class="mlist">
       ${mrow('#/edit-profile', 'user', 'Edit Profile', 'Name, photo, bio and department')}
       ${mrow('#/activity/payments', 'card', 'Transactions', 'Payments and receipts')}
@@ -41,8 +40,6 @@ export async function me(el) {
       ${isAdmin() ? mrow('#/admin', 'lock', 'Admin Dashboard', 'Manage users, posts and materials') : ''}
     </div>
     <div class="mlist">
-      ${mrow('#/appearance', 'sun', 'Appearance', 'Light, dark or system')}
-      ${mrow('#/notif-settings', 'bell', 'Notification Settings', 'Alert badges')}
       ${mrow('#/password', 'lock', 'Change Password', 'Use your current password')}
       ${mrow('#/forgot', 'lock', 'Forgot Password', 'Reset it with a code sent to your email')}
     </div>
@@ -90,13 +87,13 @@ export function editProfile(el) {
 
 // ======================= PASSWORD (with current password) =======================
 export function changePassword(el) {
-  el.innerHTML = `<form class="card" id="f" style="max-width:480px;margin:0 auto"><h3>Change password</h3>
+  el.innerHTML = `<form class="card" id="f" style="max-width:480px;margin:0"><h3>Change password</h3>
     <p class="sm mute" style="margin:6px 0 14px">Enter your current password, then a new one.</p>
     <label class="field"><span>Current password</span><input class="input" id="c" type="password" autocomplete="current-password"></label>
     <label class="field"><span>New password</span><input class="input" id="n" type="password" autocomplete="new-password"></label>
     <label class="field"><span>Confirm new password</span><input class="input" id="n2" type="password" autocomplete="new-password"></label>
     <button class="btn full" id="s" type="submit">Save password</button>
-    <p class="sm" style="text-align:center;margin-top:14px"><a href="#/forgot">Forgot your current password?</a></p></form>`;
+    <p class="sm" style="text-align:left;margin-top:14px"><a href="#/forgot">Forgot your current password?</a></p></form>`;
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
     const c = $('#c').value, n = $('#n').value;
@@ -114,20 +111,6 @@ export function changePassword(el) {
   };
 }
 
-// ======================= APPEARANCE + NOTIFICATIONS =======================
-export function appearance(el) {
-  const th = localStorage.getItem('ife_theme') || 'system';
-  el.innerHTML = `<div class="card" style="max-width:480px;margin:0 auto"><h3>Appearance</h3><p class="sm mute" style="margin:6px 0 12px">Pick how IFE CONNECT looks.</p>
-    <div class="chips" id="th">${['light', 'dark', 'system'].map((t) => `<button class="chip ${t === th ? 'on' : ''}" data-t="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>`;
-  $$('#th .chip').forEach((b) => (b.onclick = () => { localStorage.setItem('ife_theme', b.dataset.t); applyTheme(); $$('#th .chip').forEach((x) => x.classList.toggle('on', x === b)); }));
-}
-
-export function notifSettings(el) {
-  el.innerHTML = `<div class="card" style="max-width:480px;margin:0 auto"><div class="row between"><div><div class="b">Alert badges</div><div class="sm mute">Red dots on the bell and Messages</div></div><input type="checkbox" class="tg" id="bd" ${localStorage.getItem('ife_badges') !== '0' ? 'checked' : ''}></div>
-    <button class="btn ghost full" id="rd" style="margin-top:16px">Mark all alerts as read</button></div>`;
-  $('#bd').onchange = (e) => { localStorage.setItem('ife_badges', e.target.checked ? '1' : '0'); $('#dot')?.classList.toggle('hide', !e.target.checked || !S.unread); if (!e.target.checked) $('#mdot')?.classList.add('hide'); toast('Saved.'); };
-  $('#rd').onclick = async () => { await sb.from('notifications').update({ read: true }).eq('user_id', S.user.id).eq('read', false); S.unread = 0; $('#dot')?.classList.add('hide'); toast('Done.'); };
-}
 
 // ======================= SHARE PROFILE =======================
 export async function share(el) {
@@ -145,14 +128,20 @@ export async function share(el) {
 // ======================= HELP / ABOUT / DELETE =======================
 export function help(el) {
   const wa = intl(SUPPORT.phone);
-  el.innerHTML = `<div class="stack" style="max-width:520px;margin:0 auto"><div class="card"><h3>Customer care</h3><p class="sm mute" style="margin:6px 0 14px">We reply every day, 8am to 8pm.</p>
-    <a class="btn full" href="tel:${esc(SUPPORT.phone)}">${ic('phone')} Call ${esc(SUPPORT.phone)}</a>
-    <a class="btn ghost full" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('Hello IFE CONNECT support')}">${ic('chat')} WhatsApp us</a>
-    ${SUPPORT.email ? `<a class="btn ghost full" style="margin-top:10px" href="mailto:${esc(SUPPORT.email)}">Email us</a>` : ''}</div>
-    <div class="card"><h3 style="margin-bottom:8px">Quick answers</h3>
-      <p class="sm"><b>I paid but nothing happened.</b><br><span class="mute">Open Me, then Transactions, tap the payment and use Check again.</span></p>
-      <p class="sm" style="margin-top:10px"><b>My post is not showing.</b><br><span class="mute">Posts go live only after you pay. Unpaid ones wait as drafts in My posts.</span></p>
-      <p class="sm" style="margin-top:10px"><b>I forgot my password.</b><br><span class="mute">Open Me, then Forgot Password.</span></p></div></div>`;
+  const way = (h, i, t, s, x = '') => `<a href="${h}" ${x}>${ic(i)}<b>${t}</b><span>${s}</span></a>`;
+  const faq = [
+    ['I paid but nothing happened.', 'Open Me, then Transactions, tap the payment and check it again. Please do not pay twice.'],
+    ['My post is not showing.', 'Posts go live only after payment. Unpaid ones wait as drafts in your Seller or Landlord Dashboard.'],
+    ['How much does it cost to post?', 'A market item is ₦100 and a hostel listing is ₦500.'],
+    ['How do I get practice questions?', 'Open Ife Learn, tap Generate, upload your PDF and pay ₦100.'],
+    ['My questions failed to generate.', 'Open the set under My question sets and tap Retry. You will not pay again.'],
+    ['I forgot my password.', 'Open Me, then Forgot Password. We send a code to your email.'],
+    ['Is Ife Safe the campus security?', 'No. Reports go to IFE CONNECT admins. In danger, call 112.'],
+  ];
+  el.innerHTML = `<div style="max-width:520px;margin:0 auto;width:100%"><div class="hhero"><h2>How can we help?</h2><p>We reply every day, 8am to 8pm.</p></div>
+    <div class="hways">${way('tel:' + esc(SUPPORT.phone), 'phone', 'Call', esc(SUPPORT.phone))}${way('https://wa.me/' + wa + '?text=' + encodeURIComponent('Hello IFE CONNECT support'), 'chat', 'WhatsApp', 'Chat with us', 'target="_blank" rel="noopener"')}${SUPPORT.email ? way('mailto:' + esc(SUPPORT.email), 'file', 'Email', 'Write to us') : ''}</div>
+    <h3 style="margin:24px 0 4px">Frequently asked questions</h3>
+    ${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
 }
 
 export function about(el) {

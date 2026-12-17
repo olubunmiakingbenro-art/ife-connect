@@ -1,4 +1,4 @@
-import { sb, $, esc, toast, busy, callOtp } from './core.js?v=6';
+import { sb, $, esc, toast, busy, callOtp } from './core.js?v=10';
 
 const SLIDES = [
   { img: 'assets/ob1.jpg', t: 'Get Around<br>Campus', d: 'Order a campus ride and find your hostel in Ile-Ife, fast and easy.' },

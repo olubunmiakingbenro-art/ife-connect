@@ -1,9 +1,10 @@
-import { sb, S, $, $$, esc, naira, fdate, ic, toast, busy, loading, empty, STEPS, stepLabel, payBadge } from './core.js?v=6';
+import { sb, S, $, $$, esc, naira, fdate, ic, toast, busy, loading, empty, STEPS, stepLabel, payBadge } from './core.js?v=10';
 import { deptOptions, levelOptions, GENERAL } from './data.js';
+import { adminOrders } from './wallet.js?v=10';
 
 const val = (id) => ($('#' + id)?.value || '').trim();
 const tbl = (head, rows) => `<div class="tscroll"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${head.length}" class="empty">Nothing yet.</td></tr>`}</tbody></table></div>`;
-const TABS = [['over', 'Overview'], ['users', 'Users'], ['learn', 'Learn'], ['stay', 'Stay'], ['market', 'Market'], ['care', 'Care'], ['safe', 'Safe'], ['rides', 'Rides'], ['pay', 'Payments'], ['news', 'News'], ['move', 'Stops & riders']];
+const TABS = [['over', 'Overview'], ['users', 'Users'], ['learn', 'Learn'], ['stay', 'Stay'], ['market', 'Market'], ['care', 'Care'], ['safe', 'Safe'], ['rides', 'Rides'], ['pay', 'Payments'], ['orders', 'Orders'], ['news', 'News'], ['move', 'Stops & riders']];
 const roleOpts = (cur) => ['student', 'seller', 'landlord', 'admin'].map((r) => `<option ${cur === r ? 'selected' : ''}>${r}</option>`).join('');
 
 export async function admin(el, [tab = 'over']) {
@@ -109,6 +110,8 @@ const VIEWS = {
     const names = await nameMap((data || []).map((p) => p.user_id));
     box.innerHTML = tbl(['Date', 'Who', 'For', 'Amount', 'Status', 'Ref'], (data || []).map((p) => `<tr><td>${fdate(p.created_at)}</td><td>${esc(names[p.user_id] || '')}</td><td>${esc(p.title)}</td><td>${naira(p.amount)}</td><td>${payBadge(p.status)}</td><td class="sm">${esc(p.reference)}</td></tr>`));
   },
+
+  async orders(box) { await adminOrders(box); },
 
   async news(box) {
     const { data } = await sb.from('announcements').select('*').order('created_at', { ascending: false });

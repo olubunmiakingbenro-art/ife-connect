@@ -1,7 +1,12 @@
-import { sb, S, $, $$, esc, fdate, ic, toast, busy, loading, empty, startPay } from './core.js?v=6';
+import { sb, S, $, $$, esc, fdate, ic, toast, busy, loading, empty, startPay } from './core.js?v=10';
 
 const PRICE = 100;
 const COUNTS = { objective: [10, 20, 30, 40], theory: [3, 5, 8, 10] };
+
+// turns maths code such as $\frac{a}{2}$ into plain text
+const plain = (t) => String(t ?? '').replace(/\\[dt]?frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, '($1) / ($2)')
+  .replace(/\\(times|cdot)\b/g, '×').replace(/\\Delta\b/g, 'Δ').replace(/\\int\b/g, '∫').replace(/\\sum\b/g, 'Σ').replace(/\\(leq|le)\b/g, '≤').replace(/\\(geq|ge)\b/g, '≥')
+  .replace(/\^\{?2\}?/g, '²').replace(/\\[()\[\]]|\$/g, '').replace(/\\(text|mathrm|left|right)\b/g, '').replace(/\\/g, '').replace(/[{}]/g, '');
 
 async function callQuiz(body) {
   const { data, error } = await sb.functions.invoke('quiz', { body });
@@ -63,9 +68,9 @@ export async function quizRun(el, [ref]) {
   const obj = set.qtype === 'objective';
   let score = 0, done = 0;
   el.innerHTML = `<div class="stack" style="max-width:640px;margin:0 auto"><div class="card"><div class="b">${esc(set.title || 'Question set')}</div><div class="sm mute">${esc(set.qtype)} · ${qs.length} questions</div>${obj ? '<div class="b" id="sc" style="margin-top:8px;color:var(--indigo)">Score: 0 / 0</div>' : ''}</div>
-    ${qs.map((q, i) => `<div class="card" data-i="${i}"><div class="b">${i + 1}. ${esc(q.q)}</div>${obj
-      ? `${(q.options || []).map((o, k) => `<button class="opt" data-k="${k}">${'ABCD'[k]}. ${esc(o)}</button>`).join('')}<div class="sm hide" style="margin-top:10px"></div>`
-      : `${q.marks ? `<div class="sm mute">${esc(q.marks)} marks</div>` : ''}<button class="btn ghost mini" data-g style="margin-top:10px">Show marking guide</button><div class="sm hide" style="margin-top:10px;white-space:pre-wrap">${esc(q.guide || '')}</div>`}</div>`).join('')}
+    ${qs.map((q, i) => `<div class="card" data-i="${i}"><div class="b">${i + 1}. ${esc(plain(q.q))}</div>${obj
+      ? `${(q.options || []).map((o, k) => `<button class="opt" data-k="${k}">${'ABCD'[k]}. ${esc(plain(o))}</button>`).join('')}<div class="sm hide" style="margin-top:10px"></div>`
+      : `${q.marks ? `<div class="sm mute">${esc(q.marks)} marks</div>` : ''}<button class="btn ghost mini" data-g style="margin-top:10px">Show marking guide</button><div class="sm hide" style="margin-top:10px;white-space:pre-wrap">${esc(plain(q.guide))}</div>`}</div>`).join('')}
     <a class="btn ghost full" href="#/quiz">Make another</a></div>`;
   if (obj) {
     $$('.card[data-i]').forEach((c) => {
@@ -77,7 +82,7 @@ export async function quizRun(el, [ref]) {
         if (ok) score++;
         $$('.opt', c).forEach((x) => { x.disabled = true; if (+x.dataset.k === q.answer) x.classList.add('good'); });
         if (!ok) b.classList.add('bad');
-        const ex = $('.sm.hide', c); ex.classList.remove('hide'); ex.textContent = (ok ? 'Correct. ' : 'Not quite. ') + (q.explanation || '');
+        const ex = $('.sm.hide', c); ex.classList.remove('hide'); ex.innerHTML = `<div class="b">${ok ? 'Correct' : 'Wrong'}. Answer: ${'ABCD'[q.answer]}. ${esc(plain(q.options?.[q.answer]))}</div><div style="margin-top:4px">${esc(plain(q.explanation))}</div>`;
         $('#sc').textContent = `Score: ${score} / ${done}`;
       }));
     });

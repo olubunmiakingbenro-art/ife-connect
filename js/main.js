@@ -1,4 +1,4 @@
-import { sb, S, $, $$, ic, loading, isAdmin, toast, footer, badgesOn } from './core.js?v=6';
+import { sb, S, $, $$, ic, loading, isAdmin, toast, footer, badgesOn } from './core.js?v=10';
 import { onboarding, authScreen, newPasswordScreen } from './auth.js';
 import * as P from './pages.js';
 import { admin } from './admin.js';
@@ -28,8 +28,6 @@ const R = {
   password: { t: 'Change password', f: M.changePassword, tab: 'profile', back: '#/profile' },
   forgot: { t: 'Forgot password', f: P.password, tab: 'profile', back: '#/profile' },
   'edit-profile': { t: 'Edit profile', f: M.editProfile, tab: 'profile', back: '#/profile' },
-  appearance: { t: 'Appearance', f: M.appearance, tab: 'profile', back: '#/profile' },
-  'notif-settings': { t: 'Notifications', f: M.notifSettings, tab: 'profile', back: '#/profile' },
   share: { t: 'Share my profile', f: M.share, tab: 'profile', back: '#/profile' },
   help: { t: 'Help & Support', f: M.help, tab: 'profile', back: '#/profile' },
   about: { t: 'About', f: M.about, tab: 'profile', back: '#/profile' },
@@ -88,7 +86,10 @@ async function route() {
   document.body.classList.toggle('fullchat', !!r.full);
   window.scrollTo(0, 0);
   try { await fn(view, args); } catch (e) { console.error(e); view.innerHTML = `<div class="empty">${String(e.message || 'Something went wrong.')}</div>`; }
-  if (r.foot && !(args.length && r.d)) view.insertAdjacentHTML('beforeend', footer());
+  if (r.foot && !(args.length && r.d)) {
+    const pg = document.createElement('div'); pg.className = 'pg'; pg.append(...view.childNodes);
+    view.append(pg); view.insertAdjacentHTML('beforeend', footer());
+  }
   refreshUnread();
 }
 

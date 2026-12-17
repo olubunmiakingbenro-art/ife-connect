@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=6';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=10';
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 export const S = { user: null, profile: null, unread: 0 };
@@ -93,11 +93,11 @@ export function shrink(file, max = 1200) {
     if (!file.type.startsWith('image/')) return rej(new Error('Pick an image.'));
     const img = new Image();
     img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const k = Math.min(1, Math.min(max, 900) / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob((b) => (b ? res(b) : rej(new Error('Image failed.'))), 'image/jpeg', 0.82);
+      c.toBlob((b) => (b ? res(b) : rej(new Error('Image failed.'))), 'image/jpeg', 0.72);
     };
     img.onerror = () => rej(new Error('Image failed.'));
     img.src = URL.createObjectURL(file);
@@ -133,19 +133,19 @@ export async function callOtp(body) {
 
 // ---------- theme ----------
 export function applyTheme() {
-  const t = localStorage.getItem('ife_theme') || 'system';
-  const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#000000' : '#0f0b3d');
+  document.documentElement.dataset.theme = 'light'; // the site is light only
 }
 applyTheme();
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
-export const footer = () => `<footer class="foot"><div class="b">IFE CONNECT</div><div class="sm mute">One Campus. Multiple Solutions.</div>
-  <div class="sm links"><a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="#/inbox">Messages</a></div>
-  <div class="sm mute">© 2026 IFE CONNECT · Ile-Ife</div></footer>`;
+export const footer = () => {
+  const links = (a) => `<nav>${a.map(([h, t]) => `<a href="#/${h}">${t}</a>`).join('')}</nav>`;
+  return `<footer class="foot"><div class="brand"><img src="assets/logo.png" alt="" width="34" height="34">IFE CONNECT</div><p>One Campus. Multiple Solutions.</p>
+  <h4>Explore</h4>${links([['market', 'Market'], ['stay', 'Stay'], ['learn', 'Learn'], ['services', 'All Services']])}
+  <h4>IFE CONNECT</h4>${links([['about', 'About Us'], ['help', 'Help &amp; Support']])}
+  <h4>Legal</h4>${links([['privacy', 'Privacy Policy'], ['terms', 'Terms &amp; Conditions']])}
+  <small>© ${new Date().getFullYear()} IFE CONNECT. All rights reserved.</small></footer>`;
+};
 
-// ---------- people ----------
 export const stars = (n, c) => (n ? `<span class="stars">★ ${Number(n).toFixed(1)}</span> <span class="mute sm">(${c || 0})</span>` : '<span class="mute sm">No reviews yet</span>');
 export const avatar = (url, name, cls = '') => (url ? `<img class="av ${cls}" src="${esc(url)}" alt="">` : `<span class="av ${cls}">${esc(((name || '?').trim()[0] || '?').toUpperCase())}</span>`);
 export const badgesOn = () => localStorage.getItem('ife_badges') !== '0';
